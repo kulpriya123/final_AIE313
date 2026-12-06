@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuyMeThings - แพลตฟอร์มรับฝากซื้อของปลอดภัย ระบบแยกกระเป๋าเงิน Escrow</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        escrow: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Role Switcher Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-2.5 gap-2">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('storefront')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-lg tracking-tight text-white">BuyMe<span class="text-emerald-400">Things</span></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Escrow Prototype</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">ระบบฝากซื้อแยกกระเป๋าเงิน ปลอดภัย 100%</p>
+                    </div>
+                </div>
+
+                <!-- Main Navigation Menu -->
+                <nav class="flex items-center gap-1 sm:gap-1.5 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 overflow-x-auto">
+                    <button onclick="navigateTo('login')" id="nav-login" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5"></i> <span>ล็อกอิน</span>
+                    </button>
+                    <button onclick="navigateTo('storefront')" id="nav-storefront" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i data-lucide="store" class="w-3.5 h-3.5"></i> <span>ร้านรับฝาก</span>
+                    </button>
+                    <button onclick="navigateTo('chat')" id="nav-chat" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition relative whitespace-nowrap">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i> <span>แชท & บิล</span>
+                        <span id="chat-badge" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    </button>
+                    <button onclick="navigateTo('wallet')" id="nav-wallet" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> <span>กระเป๋าเงิน</span>
+                    </button>
+                    <button onclick="navigateTo('profile')" id="nav-profile" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i data-lucide="user-circle" class="w-3.5 h-3.5"></i> <span>โปรไฟล์</span>
+                    </button>
+                    <button onclick="navigateTo('admin')" id="nav-admin" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition whitespace-nowrap">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i> <span>แอดมิน</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Status Banner Showing Current Active Account & High-Contrast Supabase Controls -->
+    <div class="bg-indigo-50 border-b border-indigo-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="navigateTo('profile')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-medium bg-white text-indigo-800 border border-indigo-200 shadow-2xs hover:bg-indigo-100/60 transition" id="current-user-pill" title="คลิกเพื่อแก้ไขโปรไฟล์และเปลี่ยนบทบาท">
+                    <!-- Populated via JS -->
+                </button>
+                <button id="switch-role-banner-btn" onclick="openRoleSwitchModal()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i> <span>เปลี่ยนบทบาท (Role)</span>
+                </button>
+                <span class="text-slate-700 hidden xl:inline">
+                    กลไกความปลอดภัย: <strong class="text-indigo-700">ค่าสินค้า</strong> (สแกนจ่ายร้านค้าเท่านั้น) + <strong class="text-emerald-700">ค่าฝากหิ้ว</strong> (ปลดล็อกเมื่อส่งสำเร็จ)
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="navigateTo('payment')" id="quick-pay-btn" class="hidden items-center gap-1.5 text-xs font-bold text-amber-950 bg-amber-400 hover:bg-amber-300 px-3 py-1.5 rounded-xl shadow-xs transition">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> มีบิลรอชำระเงิน (คลิกเพื่อโอน)
+                </button>
+
+                <!-- HIGH CONTRAST SUPABASE & ADMIN ACTION BUTTONS -->
+                <button onclick="goToSupabaseSection()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="sb-status-label">เชื่อมต่อ Supabase & SQL</span>
+                </button>
+                <button onclick="pullFromSupabase()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                    <i data-lucide="refresh-ccw" class="w-3.5 h-3.5"></i> ดึงข้อมูลจาก Supabase
+                </button>
+                <button id="admin-logout-top-btn" onclick="adminLogout()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white border border-slate-700 text-xs font-bold items-center gap-1.5 shadow-xs transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i> ออกจากระบบแอดมิน
+                </button>
+                <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-slate-300 text-xs font-semibold flex items-center gap-1 transition" title="รีเซ็ตข้อมูลจำลองกลับเป็นค่าเริ่มต้น">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ตระบบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: LOGIN & ROLE SELECTION                            -->
+        <!-- ========================================================= -->
+        <section id="page-login" class="page-view hidden">
+            <div class="w-full">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+                    <!-- Left Branding Panel -->
+                    <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-10 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center mb-6">
+                                <i data-lucide="shield-check" class="w-7 h-7 text-emerald-400"></i>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-bold mb-3">BuyMeThings Escrow</h1>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                แพลตฟอร์มตัวกลางรับฝากซื้อสินค้าที่ออกแบบมาเพื่อขจัดปัญหาการโกงเงินฝากซื้อ ด้วยระบบแยกบัญชีเงินอัจฉริยะ
+                            </p>
+                            <div class="space-y-3 text-xs">
+                                <div class="flex items-start gap-2.5 bg-white/5 p-3.5 rounded-xl border border-white/10">
+                                    <i data-lucide="qr-code" class="w-4 h-4 text-indigo-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-semibold text-white">กระเป๋าค่าสินค้า (Scan-Only)</p>
+                                        <p class="text-slate-400">ผู้รับฝากใช้สแกนจ่ายหน้าร้านได้จริง แต่ไม่สามารถถอนเข้าบัญชีส่วนตัวได้</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2.5 bg-white/5 p-3.5 rounded-xl border border-white/10">
+                                    <i data-lucide="lock" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-semibold text-white">กระเป๋าค่าฝากหิ้ว (Escrow Hold)</p>
+                                        <p class="text-slate-400">ระบบพักค่าฝากหิ้วไว้จนกว่าลูกค้าจะได้รับสินค้าและกดยืนยันเรียบร้อย</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>ยืนยันตัวตน KYC 100%</span>
+                            <span class="text-emerald-400 font-semibold">BuyMeThings Secure Vault</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Login / Register Form (Standard Web Auth UI) -->
+                    <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white">
+                        <!-- Auth Mode Tabs: เข้าสู่ระบบ vs สมัครสมาชิก -->
+                        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-6">
+                            <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-2xs transition">
+                                สมัครบัญชีใหม่ (Sign Up)
+                            </button>
+                            <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 transition">
+                                เข้าสู่ระบบ (Log In)
+                            </button>
+                        </div>
+
+                        <!-- TAB 1: LOGIN FORM -->
+                        <div id="auth-panel-login" class="hidden space-y-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">ยินดีต้อนรับกลับสู่ BuyMeThings</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">กรอกอีเมลหรือเบอร์โทรศัพท์ที่ลงทะเบียนไว้แล้วเพื่อเข้าสู่ระบบ</p>
+                            </div>
+
+                            <form onsubmit="handleFormLogin(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล หรือ เบอร์โทรศัพท์</label>
+                                    <div class="relative">
+                                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="login-identifier" required class="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="เช่น name@email.com หรือ 089-xxx-xxxx">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="block text-xs font-semibold text-slate-700">รหัสผ่าน (Password)</label>
+                                        <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-medium text-indigo-600 hover:underline">
+                                            ลืมรหัสผ่าน?
+                                        </button>
+                                    </div>
+                                    <div class="relative">
+                                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                        <input type="password" id="login-password" required class="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs pt-0.5">
+                                    <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                                        <input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                        <span>จดจำการเข้าสู่ระบบ</span>
+                                    </label>
+                                </div>
+
+                                <p id="login-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 font-medium"></p>
+
+                                <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ
+                                </button>
+                            </form>
+
+                            <div class="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+                                ยังไม่มีบัญชีผู้ใช้ใช่ไหม?
+                                <button type="button" onclick="switchAuthTab('register')" class="font-bold text-indigo-600 hover:underline ml-1">
+                                    สมัครสมาชิกฟรีที่นี่
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: REGISTER FORM (Syncs to Supabase & Admin Backend) -->
+                        <div id="auth-panel-register" class="space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h2 class="text-xl font-bold text-slate-900">สร้างบัญชีผู้ใช้ใหม่</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">สมัครสมาชิกเพื่อเริ่มต้นฝากซื้อสินค้าหรือลงทะเบียนเป็นผู้รับหิ้ว</p>
+                                </div>
+                                <span id="sb-login-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                    ระบบพร้อมใช้งาน
+                                </span>
+                            </div>
+
+                            <form onsubmit="registerCustomerToSupabase(event)" class="space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล หรือชื่อที่แสดง *</label>
+                                        <input type="text" id="reg-cust-name" required placeholder="เช่น พลอยไพลิน ใจดี" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ *</label>
+                                        <input type="tel" id="reg-cust-phone" required placeholder="089-xxx-xxxx" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล (Email) *</label>
+                                        <input type="email" id="reg-cust-email" required placeholder="name@email.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password) *</label>
+                                        <input type="password" id="reg-cust-password" required placeholder="ตั้งรหัสผ่าน 8 ตัวขึ้นไป" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทบัญชีผู้ใช้งาน *</label>
+                                    <select id="reg-cust-role" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="customer">ลูกค้าผู้ฝากซื้อ (Customer) — ฝากซื้อสินค้าอย่างปลอดภัย</option>
+                                        <option value="shopper">ผู้รับฝากหิ้ว (Shopper) — เปิดร้านรับหิ้วและยืนยันตัวตน KYC</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่จัดส่ง / จุดนัดรับสินค้า (ไม่บังคับ)</label>
+                                    <input type="text" id="reg-cust-address" placeholder="ระบุบ้านเลขที่ ถนน เขต/อำเภอ จังหวัด" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+
+                                <button type="submit" id="reg-submit-btn" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> สมัครสมาชิกและเข้าใช้งาน
+                                </button>
+                            </form>
+
+                            <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+                                มีบัญชีผู้ใช้อยู่แล้ว?
+                                <button type="button" onclick="switchAuthTab('login')" class="font-bold text-indigo-600 hover:underline ml-1">
+                                    กลับไปหน้าเข้าสู่ระบบ
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: STOREFRONT & VERIFIED SHOPPER LISTING             -->
+        <!-- ========================================================= -->
+        <section id="page-storefront" class="page-view">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-6 sm:p-8 text-white mb-6 shadow-sm relative overflow-hidden">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-medium text-emerald-300 mb-3 border border-white/10">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ผู้รับฝากทุกคนผ่านการยืนยันตัวตน KYC และสแกนหน้าแล้ว
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-bold mb-2">ฝากซื้อของจากร้านดัง & อีเวนต์ทั่วไทย</h1>
+                        <p class="text-indigo-100 text-sm">
+                            อัปเดตสถานะของหน้าร้านแบบเรียลไทม์ กดติดตามร้านโปรด และโอนเงินเข้าระบบแยกกระเป๋าอย่างปลอดภัย 100%
+                        </p>
+                    </div>
+
+                    <!-- Merchant Post Creation CTA + Quick Security Box -->
+                    <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+                        <button onclick="openNewPostModal()" id="btn-create-post-cta" class="px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> <span id="btn-create-post-label">ลงโพสต์ตามหาร้านรับฝากซื้อ</span>
+                        </button>
+                        <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-2xl text-xs">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                            <span class="text-indigo-100">ระบบกันโกง 2 ชั้น: แม่ค้าถอนค่าสินค้าเป็นเงินสดไม่ได้</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post Type Tabs (All vs Shopper Offer vs Customer Request) + Category Tabs -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 mb-6 shadow-2xs space-y-3">
+                <!-- Search Bar for Items, Shoppers & Stores -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pb-2.5 border-b border-slate-100">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="store-search-input" oninput="setStoreFilter('search', this.value)" placeholder="ค้นหาชื่อสินค้า, ชื่อร้านค้า, พิกัดห้าง หรือชื่อคนรับฝากหิ้ว..." class="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <button type="button" id="btn-clear-store-search" onclick="clearStoreSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70" title="ล้างคำค้นหา">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="triggerStoreSearch()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0">
+                        <i data-lucide="search" class="w-4 h-4"></i> ค้นหาของ / ร้าน / คนฝาก
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5 overflow-x-auto">
+                        <button onclick="setStoreFilter('postType', 'all')" data-ptype="all" class="ptype-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap">
+                            ทั้งหมด (<span id="count-all-posts">0</span>)
+                        </button>
+                        <button onclick="setStoreFilter('postType', 'SHOPPER_OFFER')" data-ptype="SHOPPER_OFFER" class="ptype-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-700 transition whitespace-nowrap">
+                            🛍️ ร้านเปิดรับหิ้ว (<span id="count-offer-posts">0</span>)
+                        </button>
+                        <button onclick="setStoreFilter('postType', 'CUSTOMER_REQUEST')" data-ptype="CUSTOMER_REQUEST" class="ptype-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-amber-50 text-slate-700 transition whitespace-nowrap">
+                            🙋 ลูกค้าตามหาร้านรับฝาก (<span id="count-request-posts">0</span>)
+                        </button>
+                    </div>
+                    <span class="text-[11px] text-slate-500">ทุกโพสต์และการอัปเดตสถานะซิงก์เข้าหลังบ้าน & Supabase อัตโนมัติ</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Categories -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="category-tabs">
+                        <button onclick="setStoreFilter('category', 'all')" data-cat="all" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-2xs transition whitespace-nowrap">
+                            ทั้งหมด
+                        </button>
+                        <button onclick="setStoreFilter('category', 'limited')" data-cat="limited" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                            🎁 ลิมิเต็ด & อีเวนต์
+                        </button>
+                        <button onclick="setStoreFilter('category', 'food')" data-cat="food" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                            🥐 อาหาร & คาเฟ่ดัง
+                        </button>
+                        <button onclick="setStoreFilter('category', 'fashion')" data-cat="fashion" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                            👜 แฟชั่น & เสื้อผ้า
+                        </button>
+                        <button onclick="setStoreFilter('category', 'beauty')" data-cat="beauty" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                            💄 เครื่องสำอาง & บิวตี้
+                        </button>
+                        <button onclick="setStoreFilter('category', 'gadget')" data-cat="gadget" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                            🎧 ของใช้ & แก๊ดเจ็ต
+                        </button>
+                    </div>
+
+                    <!-- Following Toggle & Status Dropdown -->
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                        <button onclick="toggleFollowingOnly()" id="btn-following-only" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 flex items-center gap-1.5 transition">
+                            <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+                            <span>โพสต์ที่ติดตาม (<span id="following-count-badge">0</span>)</span>
+                        </button>
+
+                        <select id="status-filter-select" onchange="setStoreFilter('status', this.value)" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">สถานะ: ทั้งหมด</option>
+                            <option value="OPEN">🟢 กำลังเปิดรับ / กำลังตามหา</option>
+                            <option value="CLOSING_SOON">🟡 ใกล้ปิดรอบ / ด่วน</option>
+                            <option value="SOLD_OUT">🔴 ปิดรอบ / ได้ร้านรับฝากแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store Cards Grid -->
+            <div id="store-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 3: CHAT & ESCROW ORDER AGREEMENT                     -->
+        <!-- ========================================================= -->
+        <section id="page-chat" class="page-view hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: Chat Window (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-xs flex flex-col h-[620px] overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <div class="flex items-center gap-3">
+                            <div class="relative shrink-0">
+                                <img id="chat-partner-avatar" src="" alt="Shopper Avatar" class="w-10 h-10 rounded-full object-cover border border-emerald-200">
+                                <span class="absolute -bottom-0.5 -right-0.5 bg-emerald-500 text-white rounded-full p-0.5">
+                                    <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                                </span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="font-bold text-sm text-slate-900" id="chat-partner-name">ห้องสนทนาตกลงฝากซื้อสินค้า</h3>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Escrow Verified</span>
+                                </div>
+                                <p class="text-xs text-slate-500 flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ระบบแชทกลางปลอดภัย • แยกยอดค่าสินค้าและค่าฝาก
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="navigateTo('storefront')" class="text-xs text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                            เปลี่ยนร้าน
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/40">
+                        <!-- Messages populated by JS -->
+                    </div>
+
+                    <!-- Chat Input Box -->
+                    <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+                        <input type="text" id="chat-input" placeholder="พิมพ์ข้อความสอบถามรายละเอียดสินค้าหรือต่อรองค่าฝาก..." class="flex-1 px-4 py-2.5 text-sm bg-slate-100 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
+                        <button type="submit" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+                            <span>ส่ง</span> <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Create / Manage Escrow Bill Panel (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Bill Creator Card -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> สร้างใบตกลงฝากซื้อ (Escrow Bill)
+                            </h3>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">แยกยอด 2 ส่วน</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">
+                            ระบุรายละเอียดสินค้าและแยกยอดระหว่าง <strong>ค่าสินค้า</strong> กับ <strong>ค่าฝากหิ้ว</strong> เพื่อส่งบิลเข้าแชทให้ลูกค้าชำระผ่านระบบกลาง
+                        </p>
+
+                        <form onsubmit="createOrderBill(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อร้าน / อีเวนต์</label>
+                                <input type="text" id="bill-store" value="Pop Mart Thailand - Siam Center" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1">รายการสินค้าที่ฝากซื้อ</label>
+                                <input type="text" id="bill-items" value="กล่องสุ่ม Crybaby Crying Again (2 กล่อง)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                                    <label class="block text-xs font-semibold text-indigo-900 mb-1">1. ค่าสินค้า (บาท)</label>
+                                    <input type="number" id="bill-product-price" value="760" min="1" oninput="updateBillPreview()" class="w-full px-2.5 py-1.5 text-sm font-bold text-indigo-700 rounded-lg border border-indigo-200 bg-white focus:outline-none" required>
+                                    <span class="text-[10px] text-indigo-600 block mt-1">สแกนจ่ายหน้าร้านเท่านั้น</span>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                                    <label class="block text-xs font-semibold text-emerald-900 mb-1">2. ค่าฝากหิ้ว (บาท)</label>
+                                    <input type="number" id="bill-fee-price" value="100" min="0" oninput="updateBillPreview()" class="w-full px-2.5 py-1.5 text-sm font-bold text-emerald-700 rounded-lg border border-emerald-200 bg-white focus:outline-none" required>
+                                    <span class="text-[10px] text-emerald-600 block mt-1">ปลดล็อกเมื่อส่งของถึงมือ</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                                <span class="text-xs text-slate-300">ยอดโอนเข้าระบบกลางรวม:</span>
+                                <span class="text-lg font-bold text-emerald-400" id="bill-total-preview">฿860.00</span>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
+                                <i data-lucide="receipt" class="w-4 h-4"></i> ส่งบิลตกลงราคาเข้าแชท
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Security Explanation Box -->
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 space-y-1.5">
+                        <div class="font-bold flex items-center gap-1.5 text-amber-800">
+                            <i data-lucide="shield-alert" class="w-4 h-4"></i> ทำไมต้องแยกบิล 2 ส่วน?
+                        </div>
+                        <p class="leading-relaxed text-amber-800/90">
+                            เมื่อลูกค้าโอนเงิน <strong>฿860</strong> เข้าระบบ เงิน <strong>฿760</strong> จะถูกโอนเข้า <em>กระเป๋าสแกนจ่ายร้านค้า</em> ของแม่ค้า (ถอนเงินสดไม่ได้) ส่วนค่าฝาก <strong>฿100</strong> จะถูกพักไว้จนกว่าลูกค้าจะกดยืนยันรับสินค้า
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 4: ESCROW PAYMENT & QR TRANSFER PAGE                 -->
+        <!-- ========================================================= -->
+        <section id="page-payment" class="page-view hidden">
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="bg-slate-900 text-white p-6 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-emerald-400 font-semibold uppercase tracking-wider">Escrow Secure Checkout</span>
+                            <h2 class="text-xl font-bold mt-0.5">โอนเงินเข้าระบบกลาง BuyMeThings</h2>
+                        </div>
+                        <button onclick="navigateTo('chat')" class="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-xl bg-white/10">
+                            ← กลับหน้าแชท
+                        </button>
+                    </div>
+
+                    <div id="payment-content" class="p-6 sm:p-8">
+                        <!-- Populated dynamically via renderPaymentPage() -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 5: DUAL-WALLET SYSTEM (CLEARER & VISUAL ESCROW FLOW) -->
+        <!-- ========================================================= -->
+        <section id="page-wallet" class="page-view hidden space-y-6">
+            <!-- Top Header & Role View Toggle -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold mb-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ระบบกระเป๋าเงินแยกส่วนอัจฉริยะ
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">กระเป๋าเงินปลอดภัย (Dual-Wallet Escrow)</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">แยกเงิน "ค่าสินค้า" ออกจาก "ค่าฝากหิ้ว" ชัดเจน ป้องกันการเชิดเงิน 100%</p>
+                    </div>
+
+                    <!-- Prominent Role Switch Tabs -->
+                    <div class="bg-slate-100 p-1.5 rounded-2xl border border-slate-200 flex gap-1.5">
+                        <button onclick="setWalletTab('customer')" id="wtab-customer" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4"></i> มุมมองผู้ฝากซื้อ (Customer)
+                        </button>
+                        <button onclick="setWalletTab('shopper')" id="wtab-shopper" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="store" class="w-4 h-4"></i> มุมมองผู้รับฝากหิ้ว (Shopper)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3-STEP VISUAL MONEY FLOW DIAGRAM (Easy to understand at a glance) -->
+                <div class="pt-5">
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-indigo-600"></i> เส้นทางเงินในระบบ (Money Flow 3 ขั้นตอน)
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                            <span class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-900">ลูกค้าโอนเข้าระบบกลาง</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">ระบบแยกเงินทันทีเป็น <strong>ค่าสินค้า</strong> และ <strong>ค่าฝากหิ้ว</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80">
+                            <span class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-indigo-950">แม่ค้าสแกนจ่ายหน้าร้าน</h4>
+                                <p class="text-[11px] text-indigo-800/80 mt-0.5">ใช้เงินค่าสินค้าสแกน QR ร้านค้าเท่านั้น <strong>ถอนเงินสดไม่ได้</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-emerald-950">ปลดล็อกค่าฝากเมื่อรับของ</h4>
+                                <p class="text-[11px] text-emerald-800/80 mt-0.5">ลูกค้ากดยืนยันรับของแล้ว ระบบจึงโอนค่าฝากหิ้วให้แม่ค้า</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER WALLET VIEW -->
+            <div id="wallet-view-customer" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Main Balance Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-indigo-300 text-xs mb-2">
+                                <span class="font-medium">ยอดเงินพร้อมใช้ในบัญชีของคุณ</span>
+                                <span class="px-2 py-0.5 rounded-full bg-white/10 text-[10px]">พร้อมโอน</span>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-bold tracking-tight mb-4" id="cust-main-balance">฿4,140.00</div>
+                        </div>
+                        <button onclick="openTopUpModal()" class="w-full py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border border-white/15">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i> เติมเงินเข้ากระเป๋า (ระบุจำนวน & สแกน QR)
+                        </button>
+                    </div>
+
+                    <!-- Product Escrow Held -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-indigo-200 shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">ส่วนที่ 1 • ค่าสินค้า</span>
+                                <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i>
+                            </div>
+                            <div class="text-3xl font-bold text-indigo-700 mb-1" id="cust-escrow-product">฿760.00</div>
+                        </div>
+                        <p class="text-xs text-slate-600 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-100 mt-3">
+                            แม่ค้าใช้<strong>สแกนจ่ายร้านค้าได้เท่านั้น</strong> ไม่สามารถโอนเข้าบัญชีส่วนตัวได้
+                        </p>
+                    </div>
+
+                    <!-- Service Fee Held -->
+                    <div class="bg-white rounded-3xl p-6 border-2 border-emerald-200 shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">ส่วนที่ 2 • ค่าฝากหิ้ว</span>
+                                <i data-lucide="lock" class="w-4 h-4 text-emerald-600"></i>
+                            </div>
+                            <div class="text-3xl font-bold text-emerald-700 mb-1" id="cust-escrow-fee">฿100.00</div>
+                        </div>
+                        <p class="text-xs text-slate-600 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100 mt-3">
+                            พักไว้ในระบบกลาง จะโอนให้แม่ค้าเมื่อคุณกด <strong>"ยืนยันได้รับสินค้าแล้ว"</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Customer Active Orders List (Confirm Delivery Button) -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="package-check" class="w-5 h-5 text-indigo-600"></i> รายการฝากซื้อของคุณ (กดยืนยันเมื่อได้รับของเพื่อปลดล็อกค่าหิ้ว)
+                        </h3>
+                        <span class="text-xs text-slate-500">คลิกปุ่มสีเขียวเมื่อได้รับสินค้าเรียบร้อย</span>
+                    </div>
+                    <div id="customer-orders-list" class="space-y-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHOPPER (MERCHANT) DUAL-WALLET VIEW -->
+            <div id="wallet-view-shopper" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- WALLET PART 1: PRODUCT SCAN-ONLY WALLET -->
+                    <div class="bg-white rounded-3xl border-2 border-indigo-300 p-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> กระเป๋าที่ 1: ค่าสินค้าของลูกค้า
+                                </span>
+                                <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full flex items-center gap-1">
+                                    <i data-lucide="ban" class="w-3.5 h-3.5"></i> ถอนเงินสดไม่ได้
+                                </span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-indigo-50/90 border border-indigo-200 mb-4">
+                                <p class="text-xs font-medium text-indigo-900">วงเงินพร้อมสแกนจ่ายหน้าร้าน (Scan-Only Balance)</p>
+                                <div class="text-3xl sm:text-4xl font-bold text-indigo-700 mt-1" id="shopper-product-balance">฿760.00</div>
+                            </div>
+
+                            <p class="text-xs text-slate-600 leading-relaxed mb-5">
+                                เงินส่วนนี้ใช้สำหรับ <strong>สแกน QR จ่ายเงินให้ร้านค้า</strong> ตามรายการที่ลูกค้าสั่งเท่านั้น ระบบล็อกการถอนเข้าบัญชีส่วนตัวเพื่อความปลอดภัยสูงสุด
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="openMerchantScanModal()" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                                <i data-lucide="qr-code" class="w-4 h-4"></i> สแกนจ่ายร้านค้า
+                            </button>
+                            <button onclick="attemptForbiddenWithdraw()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="lock" class="w-4 h-4"></i> ถอนเงินสด (ถูกล็อก)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WALLET PART 2: SERVICE FEE ESCROW WALLET -->
+                    <div class="bg-white rounded-3xl border-2 border-emerald-300 p-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i data-lucide="coins" class="w-3.5 h-3.5"></i> กระเป๋าที่ 2: รายได้ค่าฝากหิ้ว
+                                </span>
+                                <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
+                                    ถอนเข้าธนาคารได้
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3.5 mb-4">
+                                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                                    <span class="text-[11px] font-bold text-amber-900 block">⏳ รอส่งของ (Pending)</span>
+                                    <span class="text-2xl sm:text-3xl font-bold text-amber-700 mt-1 block" id="shopper-fee-pending">฿100.00</span>
+                                    <span class="text-[10px] text-amber-700 mt-1 block">ปลดล็อกเมื่อลูกค้ากดรับของ</span>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                    <span class="text-[11px] font-bold text-emerald-900 block">✅ พร้อมถอน (Available)</span>
+                                    <span class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1 block" id="shopper-fee-available">฿450.00</span>
+                                    <span class="text-[10px] text-emerald-700 mt-1 block">โอนเข้าธนาคารได้ทันที</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-600 leading-relaxed mb-5">
+                                เมื่อลูกค้าได้รับสินค้าและกดยืนยันในระบบ ยอดจากช่อง <strong>รอส่งของ</strong> จะย้ายมาเป็น <strong>พร้อมถอน</strong> ให้โอนเข้าบัญชีธนาคารทันที
+                            </p>
+                        </div>
+
+                        <button onclick="withdrawShopperFee()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                            <i data-lucide="landmark" class="w-4 h-4"></i> ถอนรายได้ค่าหิ้วเข้าบัญชี (กสิกรไทย xxx-9-8821-x)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Shopper Order Fulfillment Status -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-2xs">
+                    <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-emerald-600"></i> งานรับฝากซื้อที่กำลังดำเนินการ
+                    </h3>
+                    <div id="shopper-orders-list" class="space-y-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 6: USER PROFILE & PHOTO UPLOAD PAGE                  -->
+        <!-- ========================================================= -->
+        <section id="page-profile" class="page-view hidden">
+            <div class="max-w-4xl mx-auto space-y-6">
+                <!-- Profile Cover & Avatar Header Card -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="h-32 bg-gradient-to-r from-indigo-600 via-indigo-800 to-slate-900 relative">
+                        <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/30 backdrop-blur-xs text-white text-xs font-medium">
+                            บัญชีที่กำลังใช้งาน: <span id="profile-role-label" class="font-bold text-emerald-300">ลูกค้า (Customer)</span>
+                        </span>
+                    </div>
+
+                    <div class="px-6 pb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 mb-6">
+                            <!-- Editable Profile Picture -->
+                            <div class="flex items-end gap-4">
+                                <div class="relative group">
+                                    <img id="profile-avatar-preview" src="" alt="Profile Photo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-4 border-white shadow-md bg-slate-100">
+                                    <label for="profile-photo-input" class="absolute inset-0 bg-black/50 rounded-3xl opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-xs font-semibold cursor-pointer">
+                                        <i data-lucide="camera" class="w-5 h-5 mb-1"></i>
+                                        เปลี่ยนรูป
+                                    </label>
+                                    <input type="file" id="profile-photo-input" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden">
+                                </div>
+                                <div class="pb-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="text-xl font-bold text-slate-900" id="profile-display-name">ชื่อผู้ใช้งาน</h2>
+                                        <span id="profile-kyc-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
+                                            <i data-lucide="shield-check" class="w-3 h-3"></i> ยืนยันตัวตนแล้ว
+                                        </span>
+                                        <span id="profile-rating-badge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold items-center gap-1">
+                                            <!-- Populated via JS -->
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5" id="profile-bio-text">รายละเอียดโปรไฟล์ผู้ใช้งาน</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button" onclick="openRoleSwitchModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="repeat" class="w-4 h-4 text-amber-400"></i> เปลี่ยนบทบาท (Role)
+                                </button>
+                                <label for="profile-photo-input" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                    <i data-lucide="image-plus" class="w-4 h-4"></i> อัปโหลดรูปโปรไฟล์
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Shopper KYC Verification Section (Shown when role is shopper) -->
+                        <div id="profile-kyc-section" class="hidden mb-6 p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/70">
+                            <!-- Populated dynamically via renderProfilePage() -->
+                        </div>
+
+                        <!-- Quick Preset Avatars & Edit Form -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pt-5 border-t border-slate-100">
+                            <div class="md:col-span-7 space-y-4">
+                                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="edit-3" class="w-4 h-4 text-indigo-600"></i> แก้ไขข้อมูลโปรไฟล์
+                                </h3>
+                                <form onsubmit="saveProfileDetails(event)" class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อที่แสดงในระบบ (Display Name)</label>
+                                        <input type="text" id="edit-profile-name" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-700 mb-1">คำแนะนำตัว / รายละเอียดร้านรับหิ้ว (Bio)</label>
+                                        <textarea id="edit-profile-bio" rows="2" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                    </div>
+                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                        บันทึกข้อมูลโปรไฟล์
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Preset Avatar Picker -->
+                            <div class="md:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                                <p class="text-xs font-bold text-slate-800 mb-1">เลือกรูปโปรไฟล์สำเร็จรูป (Avatar Presets)</p>
+                                <p class="text-[11px] text-slate-500 mb-3">คลิกเลือกรูปด้านล่างหรืออัปโหลดรูปจากเครื่องของคุณ</p>
+                                <div class="grid grid-cols-4 gap-2.5" id="preset-avatar-grid">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Followed Stores / Merchant Posts Section inside Profile -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+                    <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2" id="profile-bottom-title">
+                        <i data-lucide="heart" class="w-5 h-5 text-rose-500"></i> ร้านค้าและโพสต์รับหิ้วที่คุณกดติดตามไว้
+                    </h3>
+                    <div id="profile-followed-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 7: ADMIN LOGIN & DATABASE + SUPABASE + AI ASSISTANT  -->
+        <!-- ========================================================= -->
+        <section id="page-adminlogin" class="page-view hidden">
+            <div class="max-w-md mx-auto mt-6">
+                <div class="bg-slate-900 rounded-3xl p-8 text-white shadow-xl border border-slate-800">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mb-5"><i data-lucide="lock-keyhole" class="w-7 h-7 text-amber-400"></i></div>
+                    <h1 class="text-xl font-bold">เข้าสู่ระบบผู้ดูแลระบบ</h1>
+                    <p class="text-xs text-slate-400 mt-1 mb-6">ฐานข้อมูลหลังบ้าน การตั้งค่า Supabase SQL และผู้ช่วย AI เปิดให้เฉพาะแอดมินที่ล็อกอินแล้วเท่านั้น</p>
+                    <form onsubmit="adminLogin(event)" class="space-y-3">
+                        <input id="admin-user" autocomplete="username" value="admin@safehiew.th" placeholder="อีเมลแอดมิน" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                        <input id="admin-pass" type="password" autocomplete="current-password" value="SafeHiew@2026" placeholder="รหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                        <p id="admin-err" class="text-xs text-rose-400 hidden"></p>
+                        <button class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">เข้าสู่ระบบแอดมิน</button>
+                    </form>
+                    <p class="text-[11px] text-slate-400 mt-5 border-t border-slate-800 pt-4">บัญชีทดสอบ: <span class="text-amber-300 font-mono">admin@safehiew.th</span> / <span class="text-amber-300 font-mono">SafeHiew@2026</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-admin" class="page-view hidden space-y-6">
+            <!-- Admin Hero Banner -->
+            <div class="bg-slate-900 text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE DATABASE VIEW</span>
+                        <span class="text-xs text-slate-400">PostgreSQL / Supabase / Escrow Ledger</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold mt-1">ฐานข้อมูลระบบกลางฝั่งแอดมิน (Admin Database Monitor)</h1>
+                    <p class="text-xs text-slate-400 mt-0.5">ตรวจสอบความถูกต้องของบัญชีแยกส่วน เชื่อมต่อ Supabase และสั่งงานผู้ช่วย AI หลังบ้าน</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-400"></i> ออกจากระบบแอดมิน
+                    </button>
+                    <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reset ข้อมูลเริ่มต้น
+                    </button>
+                </div>
+            </div>
+
+            <!-- Database KPI Summary -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500">ผู้ใช้งานยืนยันตัวตน (KYC)</span>
+                    <div class="text-2xl font-bold text-slate-900 mt-1" id="db-kpi-users">3 บัญชี</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500">ยอดวงเงินค่าสินค้าในระบบ</span>
+                    <div class="text-2xl font-bold text-indigo-600 mt-1" id="db-kpi-product">฿760.00</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500">ยอดค่าฝากหิ้วในระบบ</span>
+                    <div class="text-2xl font-bold text-emerald-600 mt-1" id="db-kpi-fee">฿550.00</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500">โพสต์รับฝากซื้อทั้งหมด</span>
+                    <div class="text-2xl font-bold text-amber-600 mt-1" id="db-kpi-posts">6 โพสต์</div>
+                </div>
+            </div>
+
+            <!-- EMBEDDED SUPABASE SETUP & SQL GUIDE CARD (Directly visible in Admin Page) -->
+            <div id="admin-supabase-section" class="bg-white rounded-3xl border-2 border-emerald-200 shadow-xs overflow-hidden">
+                <div class="px-6 py-4 bg-gradient-to-r from-emerald-700 to-teal-800 text-white flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <i data-lucide="database-zap" class="w-5 h-5 text-emerald-200"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-sm sm:text-base">การเชื่อมต่อ Supabase Cloud & โค้ด SQL สร้างตาราง</h2>
+                            <p class="text-xs text-emerald-100">คัดลอกโค้ด SQL ไปรันใน Supabase SQL Editor แล้วนำ Project URL + Anon Key มาวางด้านล่างได้เลย</p>
+                        </div>
+                    </div>
+                    <span id="sb-inline-status-badge" class="px-3 py-1 rounded-full bg-slate-900/50 text-emerald-200 border border-emerald-400/40 text-xs font-bold">
+                        สถานะ: ยังไม่ได้เชื่อมต่อ Cloud (ทำงานโหมด Local)
+                    </span>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Step-by-step & Credentials Form (6 cols) -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950 space-y-1.5">
+                            <p class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-emerald-700"></i> ขั้นตอนการนำขึ้น Supabase (3 ขั้นตอนง่ายๆ):
+                            </p>
+                            <ol class="list-decimal list-inside space-y-1 text-emerald-900/90 leading-relaxed">
+                                <li>เข้าโปรเจกต์ Supabase ของคุณ → ไปที่เมนู <strong>SQL Editor</strong> แล้วกด <strong>New query</strong></li>
+                                <li>กดปุ่ม <strong>"คัดลอก SQL"</strong> ทางด้านขวา นำไปวางแล้วกดปุ่ม <strong>Run</strong> เพื่อสร้างตาราง</li>
+                                <li>ไปที่ <strong>Project Settings → API</strong> คัดลอก <strong>Project URL</strong> และ <strong>anon public key</strong> มาใส่ช่องด้านล่าง</li>
+                            </ol>
+                        </div>
+
+                        <form onsubmit="saveSupabaseCredentials(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">1. Supabase Project URL</label>
+                                <input type="url" id="sb-url-input" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">2. Supabase Anon Public Key</label>
+                                <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" required>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> บันทึกและอัปโหลดทั้งหมดขึ้น Supabase
+                                </button>
+                                <button type="button" onclick="pushAllToSupabase()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> อัปโหลดทุกตารางขึ้น Cloud
+                                </button>
+                                <button type="button" onclick="pullFromSupabase()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="refresh-ccw" class="w-4 h-4"></i> ดึงข้อมูลล่าสุด
+                                </button>
+                                <button type="button" onclick="disconnectSupabase()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                                    ตัดการเชื่อมต่อ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right: High-Contrast SQL Code Snippet Box (6 cols) -->
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex-1 flex flex-col shadow-inner">
+                            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1.5">
+                                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i> supabase_full_schema.sql (17 ตารางเชื่อมกันด้วย Foreign Key + อัปเกรดอัตโนมัติ)
+                                </span>
+                                <button type="button" onclick="copySupabaseSql()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-xs">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก SQL
+                                </button>
+                            </div>
+                            <pre id="sb-sql-snippet" class="p-4 font-mono text-[11px] text-emerald-100 overflow-x-auto leading-relaxed flex-1 select-all max-h-64">-- ============================================================================
+-- BuyMeThings Escrow Platform - Supabase Database Schema (17 ตาราง เชื่อมกันด้วย Foreign Key)
+-- รันซ้ำได้ปลอดภัย: ใช้ได้ทั้งโปรเจกต์ใหม่ และโปรเจกต์ที่มีตาราง/ข้อมูลเดิมอยู่แล้ว
+--
+-- ความสัมพันธ์ (Foreign Keys)
+--   safehiew_users (user_id)  &lt;-- ตารางหลัก
+--     ├─ safehiew_posts.author_id, shopper_id
+--     ├─ safehiew_orders.customer_id, shopper_id
+--     ├─ safehiew_transactions.from_user_id, to_user_id
+--     ├─ safehiew_scans.shopper_id
+--     └─ safehiew_messages.sender_id
+--   safehiew_posts (id)
+--     └─ safehiew_orders.post_id
+--   safehiew_orders (order_id)
+--     ├─ safehiew_transactions.order_id
+--     ├─ safehiew_scans.order_id
+--     ├─ safehiew_messages.order_id
+--     └─ safehiew_reviews.order_id
+--
+--   ตารางใหม่ (ข้อมูลที่ซิงก์จากเว็บ): safehiew_follows, safehiew_reviews,
+--     safehiew_kyc_submissions, safehiew_ai_chat_logs
+--   ตารางอ้างอิง (Lookup, PK = code): safehiew_roles, safehiew_categories,
+--     safehiew_post_statuses, safehiew_order_statuses, safehiew_transaction_types,
+--     safehiew_wallet_buckets, safehiew_payment_rails
+-- ============================================================================
+
+-- 1. ผู้ใช้งานและกระเป๋าเงินแยกส่วน
+CREATE TABLE IF NOT EXISTS public.safehiew_users (
+  user_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT,
+  phone TEXT,
+  password TEXT,
+  address TEXT,
+  role TEXT DEFAULT 'customer',
+  bio TEXT,
+  avatar TEXT,
+  kyc_verified BOOLEAN DEFAULT FALSE,
+  kyc_status TEXT DEFAULT 'VERIFIED_BASIC',
+  kyc_fullname TEXT,
+  kyc_id_number TEXT,
+  kyc_bank_name TEXT,
+  kyc_bank_account TEXT,
+  kyc_doc_image TEXT,
+  kyc_submitted_at TEXT,
+  rating NUMERIC DEFAULT 5.0,
+  rating_count INT DEFAULT 0,
+  main_balance NUMERIC DEFAULT 2000,
+  product_scan_wallet NUMERIC DEFAULT 0,
+  fee_pending_wallet NUMERIC DEFAULT 0,
+  fee_available_wallet NUMERIC DEFAULT 0,
+  followed_store_ids JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 2. โพสต์รับฝากซื้อ / โพสต์ตามหาร้านรับหิ้ว
+CREATE TABLE IF NOT EXISTS public.safehiew_posts (
+  id TEXT PRIMARY KEY,
+  post_type TEXT DEFAULT 'SHOPPER_OFFER',
+  title TEXT NOT NULL,
+  category TEXT,
+  status TEXT DEFAULT 'OPEN',
+  item_price NUMERIC DEFAULT 0,
+  base_fee NUMERIC DEFAULT 0,
+  followers_count INT DEFAULT 0,
+  image TEXT,
+  author_id TEXT,
+  author_name TEXT,
+  author_role TEXT,
+  shopper_id TEXT,
+  shopper_name TEXT,
+  shopper_avatar TEXT,
+  location TEXT,
+  description TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 3. บิลคำสั่งซื้อ Escrow
+CREATE TABLE IF NOT EXISTS public.safehiew_orders (
+  order_id TEXT PRIMARY KEY,
+  post_id TEXT,
+  customer_id TEXT,
+  shopper_id TEXT,
+  shopper_name TEXT,
+  store_name TEXT,
+  items TEXT,
+  product_amount NUMERIC DEFAULT 0,
+  fee_amount NUMERIC DEFAULT 0,
+  total_amount NUMERIC DEFAULT 0,
+  status TEXT DEFAULT 'PENDING_PAYMENT',
+  rated BOOLEAN DEFAULT FALSE,
+  rating_given NUMERIC,
+  rating_comment TEXT,
+  created_at TEXT
+);
+
+-- 4. ประวัติธุรกรรมกระเป๋าเงิน
+CREATE TABLE IF NOT EXISTS public.safehiew_transactions (
+  tx_id TEXT PRIMARY KEY,
+  order_id TEXT,
+  type TEXT,
+  bucket TEXT,
+  from_user TEXT,
+  from_user_id TEXT,
+  to_user TEXT,
+  to_user_id TEXT,
+  amount NUMERIC,
+  note TEXT,
+  timestamp TEXT
+);
+
+-- 5. บันทึกการสแกนจ่ายร้านค้า
+CREATE TABLE IF NOT EXISTS public.safehiew_scans (
+  scan_id TEXT PRIMARY KEY,
+  order_id TEXT,
+  shopper_id TEXT,
+  merchant_qr_name TEXT,
+  amount_paid NUMERIC,
+  payment_rail TEXT,
+  timestamp TEXT
+);
+
+-- 6. ข้อความแชทและบิลตกลงราคา
+CREATE TABLE IF NOT EXISTS public.safehiew_messages (
+  id TEXT PRIMARY KEY,
+  sender TEXT,
+  sender_id TEXT,
+  sender_name TEXT,
+  text TEXT,
+  order_id TEXT,
+  store_name TEXT,
+  items TEXT,
+  product_amount NUMERIC,
+  fee_amount NUMERIC,
+  total_amount NUMERIC,
+  time TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ----------------------------------------------------------------------------
+-- 7-13. ตารางอ้างอิง (Lookup) : กำหนดค่าที่อนุญาตให้ใช้ในตารางหลัก
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.safehiew_roles             (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_categories        (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_post_statuses     (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_order_statuses    (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_transaction_types (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_wallet_buckets    (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS public.safehiew_payment_rails     (code TEXT PRIMARY KEY, label TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+
+INSERT INTO public.safehiew_roles (code, label) VALUES
+  ('customer','ผู้ฝากซื้อ'), ('shopper','ผู้รับฝากหิ้ว'), ('admin','แอดมิน')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_categories (code, label) VALUES
+  ('limited','🎁 ลิมิเต็ด &amp; อีเวนต์'), ('food','🥐 อาหาร &amp; คาเฟ่ดัง'), ('fashion','👜 แฟชั่น &amp; เสื้อผ้า'),
+  ('beauty','💄 เครื่องสำอาง &amp; บิวตี้'), ('gadget','🎧 ของใช้ &amp; แก๊ดเจ็ต')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_post_statuses (code, label) VALUES
+  ('OPEN','กำลังเปิดรับ / กำลังตามหา'), ('CLOSING_SOON','ใกล้ปิดรอบ / ด่วน'), ('SOLD_OUT','ปิดรอบ / ได้ครบแล้ว')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_order_statuses (code, label) VALUES
+  ('PENDING_PAYMENT','รอชำระเงิน'), ('ESCROW_FUNDED','เงินอยู่ในระบบกลาง'),
+  ('MERCHANT_PAID','ผู้รับหิ้วสแกนจ่ายร้านแล้ว'), ('COMPLETED','เสร็จสมบูรณ์')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_transaction_types (code, label) VALUES
+  ('QR_WALLET_TOPUP','เติมเงินด้วย QR'), ('ESCROW_SPLIT_DEPOSIT','แยกยอดเข้า Escrow'),
+  ('ESCROW_FEE_RELEASED','ปล่อยค่าฝากหิ้ว'), ('MERCHANT_QR_SCAN_PAY','สแกนจ่ายร้านค้า'),
+  ('SHOPPER_FEE_WITHDRAWAL','ถอนค่าฝากหิ้ว')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_wallet_buckets (code, label) VALUES
+  ('CUSTOMER_MAIN_BALANCE','กระเป๋าหลักผู้ฝากซื้อ'), ('PRODUCT_SCAN_WALLET','กระเป๋าค่าสินค้า (สแกนจ่ายเท่านั้น)'),
+  ('SHOPPER_FEE_PENDING','ค่าฝากหิ้วรอปล่อย'), ('SHOPPER_FEE_AVAILABLE','ค่าฝากหิ้วพร้อมถอน')
+ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_payment_rails (code, label) VALUES
+  ('THAI_QR_SCAN_ONLY','Thai QR (สแกนจ่ายเท่านั้น)')
+ON CONFLICT (code) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- 14-16. ตารางข้อมูลเพิ่มเติม
+-- ----------------------------------------------------------------------------
+-- 14. การติดตามโพสต์ (แยกออกจาก followed_store_ids ใน users)
+CREATE TABLE IF NOT EXISTS public.safehiew_follows (
+  follow_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  post_id TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (user_id, post_id)
+);
+
+-- 15. รีวิว/ให้คะแนนผู้รับหิ้ว (1 บิล = 1 รีวิว)
+CREATE TABLE IF NOT EXISTS public.safehiew_reviews (
+  review_id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL UNIQUE,
+  reviewer_id TEXT,
+  reviewee_id TEXT,
+  rating NUMERIC NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 16. คำขอยืนยันตัวตน KYC (1 ผู้ใช้ = 1 คำขอล่าสุด)
+CREATE TABLE IF NOT EXISTS public.safehiew_kyc_submissions (
+  kyc_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL UNIQUE,
+  fullname TEXT,
+  id_number TEXT,
+  bank_name TEXT,
+  bank_account TEXT,
+  doc_image TEXT,
+  status TEXT,
+  submitted_at TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 17. ประวัติคำถาม-คำตอบ AI ผู้ช่วยแอดมิน
+CREATE TABLE IF NOT EXISTS public.safehiew_ai_chat_logs (
+  log_id TEXT PRIMARY KEY,
+  user_id TEXT,
+  question TEXT NOT NULL,
+  answer TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ----------------------------------------------------------------------------
+-- กรณีมีตารางเดิมอยู่แล้ว: เพิ่มคอลัมน์สำหรับเชื่อมความสัมพันธ์
+-- ----------------------------------------------------------------------------
+ALTER TABLE public.safehiew_orders       ADD COLUMN IF NOT EXISTS post_id TEXT;
+ALTER TABLE public.safehiew_transactions ADD COLUMN IF NOT EXISTS from_user_id TEXT;
+ALTER TABLE public.safehiew_transactions ADD COLUMN IF NOT EXISTS to_user_id TEXT;
+ALTER TABLE public.safehiew_messages     ADD COLUMN IF NOT EXISTS sender_id TEXT;
+
+-- ----------------------------------------------------------------------------
+-- เคลียร์ข้อมูลเดิมให้พร้อมผูก FK (ค่าว่าง '' หรือค่าที่ไม่มีอยู่จริง -&gt; NULL)
+-- ----------------------------------------------------------------------------
+UPDATE public.safehiew_transactions t
+   SET from_user_id = u.user_id
+  FROM public.safehiew_users u
+ WHERE t.from_user_id IS NULL
+   AND (t.from_user = u.user_id OR t.from_user LIKE u.user_id || ' (%');
+
+UPDATE public.safehiew_transactions t
+   SET to_user_id = u.user_id
+  FROM public.safehiew_users u
+ WHERE t.to_user_id IS NULL
+   AND (t.to_user = u.user_id OR t.to_user LIKE u.user_id || ' (%');
+
+UPDATE public.safehiew_posts SET author_id  = NULL WHERE author_id  IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_posts.author_id);
+UPDATE public.safehiew_posts SET shopper_id = NULL WHERE shopper_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_posts.shopper_id);
+
+UPDATE public.safehiew_orders SET customer_id = NULL WHERE customer_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_orders.customer_id);
+UPDATE public.safehiew_orders SET shopper_id  = NULL WHERE shopper_id  IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_orders.shopper_id);
+UPDATE public.safehiew_orders SET post_id     = NULL WHERE post_id     IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_posts p WHERE p.id = safehiew_orders.post_id);
+
+UPDATE public.safehiew_transactions SET order_id     = NULL WHERE order_id     IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_orders o WHERE o.order_id = safehiew_transactions.order_id);
+UPDATE public.safehiew_transactions SET from_user_id = NULL WHERE from_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_transactions.from_user_id);
+UPDATE public.safehiew_transactions SET to_user_id   = NULL WHERE to_user_id   IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_transactions.to_user_id);
+
+UPDATE public.safehiew_scans SET order_id   = NULL WHERE order_id   IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_orders o WHERE o.order_id = safehiew_scans.order_id);
+UPDATE public.safehiew_scans SET shopper_id = NULL WHERE shopper_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_scans.shopper_id);
+
+UPDATE public.safehiew_messages SET order_id  = NULL WHERE order_id  IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_orders o WHERE o.order_id = safehiew_messages.order_id);
+UPDATE public.safehiew_messages SET sender_id = NULL WHERE sender_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.safehiew_users u WHERE u.user_id = safehiew_messages.sender_id);
+
+-- ค่าว่าง '' -&gt; NULL และเก็บค่าที่ใช้อยู่จริงในข้อมูลเดิมเข้าตารางอ้างอิง ก่อนผูก FK
+UPDATE public.safehiew_users        SET role         = NULL WHERE role         = '';
+UPDATE public.safehiew_posts        SET category     = NULL WHERE category     = '';
+UPDATE public.safehiew_posts        SET status       = NULL WHERE status       = '';
+UPDATE public.safehiew_orders       SET status       = NULL WHERE status       = '';
+UPDATE public.safehiew_transactions SET type         = NULL WHERE type         = '';
+UPDATE public.safehiew_transactions SET bucket       = NULL WHERE bucket       = '';
+UPDATE public.safehiew_scans        SET payment_rail = NULL WHERE payment_rail = '';
+
+INSERT INTO public.safehiew_roles             (code, label) SELECT DISTINCT role,         role         FROM public.safehiew_users        WHERE role         IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_categories        (code, label) SELECT DISTINCT category,     category     FROM public.safehiew_posts        WHERE category     IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_post_statuses     (code, label) SELECT DISTINCT status,       status       FROM public.safehiew_posts        WHERE status       IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_order_statuses    (code, label) SELECT DISTINCT status,       status       FROM public.safehiew_orders       WHERE status       IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_transaction_types (code, label) SELECT DISTINCT type,         type         FROM public.safehiew_transactions WHERE type         IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_wallet_buckets    (code, label) SELECT DISTINCT bucket,       bucket       FROM public.safehiew_transactions WHERE bucket       IS NOT NULL ON CONFLICT (code) DO NOTHING;
+INSERT INTO public.safehiew_payment_rails     (code, label) SELECT DISTINCT payment_rail, payment_rail FROM public.safehiew_scans        WHERE payment_rail IS NOT NULL ON CONFLICT (code) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- ผูก Foreign Key (ตารางหลัก: ลบต้นทาง -&gt; NULL ไม่ลบประวัติการเงิน / ตารางอ้างอิง: ห้ามลบค่าที่ยังใช้อยู่)
+-- ----------------------------------------------------------------------------
+DO $$
+DECLARE
+  fk RECORD;
+BEGIN
+  FOR fk IN
+    SELECT * FROM (VALUES
+      -- ตารางหลัก -&gt; ผู้ใช้ / โพสต์ / บิล
+      ('safehiew_posts',        'fk_posts_author',      'author_id',    'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_posts',        'fk_posts_shopper',     'shopper_id',   'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_orders',       'fk_orders_customer',   'customer_id',  'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_orders',       'fk_orders_shopper',    'shopper_id',   'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_orders',       'fk_orders_post',       'post_id',      'safehiew_posts',  'id',       'SET NULL'),
+      ('safehiew_transactions', 'fk_tx_order',          'order_id',     'safehiew_orders', 'order_id', 'SET NULL'),
+      ('safehiew_transactions', 'fk_tx_from_user',      'from_user_id', 'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_transactions', 'fk_tx_to_user',        'to_user_id',   'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_scans',        'fk_scans_order',       'order_id',     'safehiew_orders', 'order_id', 'SET NULL'),
+      ('safehiew_scans',        'fk_scans_shopper',     'shopper_id',   'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_messages',     'fk_messages_order',    'order_id',     'safehiew_orders', 'order_id', 'SET NULL'),
+      ('safehiew_messages',     'fk_messages_sender',   'sender_id',    'safehiew_users',  'user_id',  'SET NULL'),
+      -- ตารางหลัก -&gt; ตารางอ้างอิง (ห้ามลบค่าที่ยังถูกใช้อยู่)
+      ('safehiew_users',        'fk_users_role',        'role',         'safehiew_roles',             'code', 'NO ACTION'),
+      ('safehiew_posts',        'fk_posts_category',    'category',     'safehiew_categories',        'code', 'NO ACTION'),
+      ('safehiew_posts',        'fk_posts_status',      'status',       'safehiew_post_statuses',     'code', 'NO ACTION'),
+      ('safehiew_orders',       'fk_orders_status',     'status',       'safehiew_order_statuses',    'code', 'NO ACTION'),
+      ('safehiew_transactions', 'fk_tx_type',           'type',         'safehiew_transaction_types', 'code', 'NO ACTION'),
+      ('safehiew_transactions', 'fk_tx_bucket',         'bucket',       'safehiew_wallet_buckets',    'code', 'NO ACTION'),
+      ('safehiew_scans',        'fk_scans_rail',        'payment_rail', 'safehiew_payment_rails',     'code', 'NO ACTION'),
+      -- ตารางข้อมูลเพิ่มเติม
+      ('safehiew_follows',         'fk_follows_user',    'user_id',     'safehiew_users',  'user_id',  'CASCADE'),
+      ('safehiew_follows',         'fk_follows_post',    'post_id',     'safehiew_posts',  'id',       'CASCADE'),
+      ('safehiew_reviews',         'fk_reviews_order',   'order_id',    'safehiew_orders', 'order_id', 'CASCADE'),
+      ('safehiew_reviews',         'fk_reviews_reviewer','reviewer_id', 'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_reviews',         'fk_reviews_reviewee','reviewee_id', 'safehiew_users',  'user_id',  'SET NULL'),
+      ('safehiew_kyc_submissions', 'fk_kyc_user',        'user_id',     'safehiew_users',  'user_id',  'CASCADE'),
+      ('safehiew_ai_chat_logs',    'fk_ailogs_user',     'user_id',     'safehiew_users',  'user_id',  'SET NULL')
+    ) AS v(tbl, cname, col, ref_tbl, ref_col, on_del)
+  LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = fk.cname) THEN
+      EXECUTE format(
+        'ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES public.%I(%I) ON DELETE %s ON UPDATE CASCADE;',
+        fk.tbl, fk.cname, fk.col, fk.ref_tbl, fk.ref_col, fk.on_del
+      );
+    END IF;
+    -- index ที่คอลัมน์ FK เพื่อให้ JOIN / ค้นหาเร็วขึ้น
+    EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON public.%I (%I);', 'idx_' || fk.cname, fk.tbl, fk.col);
+  END LOOP;
+END $$;
+
+-- ----------------------------------------------------------------------------
+-- เปิด Row Level Security (RLS) และ Policy ให้เชื่อมต่อจากหน้าเว็บได้ทันที
+-- ----------------------------------------------------------------------------
+DO $$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['safehiew_users','safehiew_posts','safehiew_orders','safehiew_transactions','safehiew_scans','safehiew_messages',
+    'safehiew_roles','safehiew_categories','safehiew_post_statuses','safehiew_order_statuses','safehiew_transaction_types',
+    'safehiew_wallet_buckets','safehiew_payment_rails','safehiew_follows','safehiew_reviews','safehiew_kyc_submissions','safehiew_ai_chat_logs']
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
+    EXECUTE format('DROP POLICY IF EXISTS "public_all" ON public.%I;', t);
+    EXECUTE format('CREATE POLICY "public_all" ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);', t);
+    EXECUTE format('GRANT ALL ON TABLE public.%I TO anon, authenticated;', t);
+  END LOOP;
+END $$;
+
+-- รีเฟรช Schema Cache ทันที
+NOTIFY pgrst, 'reload schema';
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Table Tabs -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50 px-4 pt-3 flex flex-wrap gap-2">
+                    <button onclick="switchDbTab('users')" id="db-tab-users" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition">
+                        table: users (KYC & Profile)
+                    </button>
+                    <button onclick="switchDbTab('posts')" id="db-tab-posts" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition">
+                        table: store_posts (Status & Follows)
+                    </button>
+                    <button onclick="switchDbTab('orders')" id="db-tab-orders" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition">
+                        table: orders (Escrow)
+                    </button>
+                    <button onclick="switchDbTab('wallets')" id="db-tab-wallets" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition">
+                        table: wallets_transactions
+                    </button>
+                    <button onclick="switchDbTab('scans')" id="db-tab-scans" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition">
+                        table: merchant_scan_logs
+                    </button>
+                    <button onclick="switchDbTab('views')" id="db-tab-views" class="db-tab-btn px-4 py-2.5 text-xs font-mono font-bold rounded-t-xl border-t border-x transition bg-indigo-50 text-indigo-700">
+                        views: 6 Database Views
+                    </button>
+                </div>
+
+                <div class="px-4 sm:px-6 pt-4 flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 min-w-[12rem]">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="db-search" oninput="setDbQuery(this.value)" placeholder="ค้นหาในตารางนี้..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-400">
+                    </div>
+                    <span id="db-count" class="text-[11px] text-slate-500 font-mono"></span>
+                    <button onclick="exportDbCsv()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+                    </button>
+                </div>
+
+                <!-- Table Content Container -->
+                <div class="p-4 sm:p-6 overflow-x-auto" id="db-table-container">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- AI Back-office Assistant (Fully Working with Gemini API + Local Smart Engine Fallback) -->
+            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-violet-700 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-sm">ผู้ช่วย AI หลังบ้าน (BuyMeThings Smart Admin AI)</h2>
+                            <p class="text-[11px] text-indigo-100">ตรวจความผิดปกติ สรุปข้อมูล และเสนอคำสั่งแก้ไขตาราง (แอดมินกดอนุมัติก่อนบันทึกทุกครั้ง)</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold text-emerald-200 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> พร้อมใช้งานทันที
+                    </span>
+                </div>
+
+                <!-- ช่องกรอก Gemini API Key (เก็บใน localStorage ไม่ฝังในโค้ด) -->
+                <div class="px-5 pt-3.5 flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i data-lucide="key" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="gemini-key-input" placeholder="วาง Gemini API Key ที่นี่ (เก็บเฉพาะในเบราว์เซอร์ของคุณ)" class="w-full pl-8 pr-3 py-1.5 text-xs font-mono rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="button" onclick="saveGeminiKey()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                        บันทึก API Key
+                    </button>
+                </div>
+
+                <!-- ปุ่มทดสอบคำถามครบทั้ง 3 ประเภทตามเกณฑ์ -->
+                <div class="px-5 pt-3 flex flex-wrap gap-2">
+                    <button type="button" onclick="aiAsk('มีโพสต์ไหนบ้างที่ราคาสินค้าเกิน 1,000 บาท')" class="ai-chip">🔍 1. ค้นหาทั่วไป (ราคา > 1,000)</button>
+                    <button type="button" onclick="aiAsk('ร้านรับหิ้วคนไหนทำยอดค่าฝากหิ้วได้มากที่สุด')" class="ai-chip">🔗 2. JOIN / View (ผลงานร้านรับหิ้ว)</button>
+                    <button type="button" onclick="aiAsk('สรุปยอดคำสั่งซื้อและรายได้แยกตามสถานะ')" class="ai-chip">📊 3. Aggregation (สรุปตามสถานะ)</button>
+                    <button type="button" onclick="aiAsk('ตรวจสอบสลิปการสแกนจ่ายหน้าร้านค้าทั้งหมด')" class="ai-chip">🧾 ตรวจสอบการสแกนจ่าย</button>
+                </div>
+
+                <div id="ai-log" class="ai-scroll px-5 py-4 space-y-3 max-h-80 overflow-y-auto text-sm"></div>
+
+                <form onsubmit="aiSubmit(event)" class="border-t border-slate-100 p-3.5 bg-slate-50/70 flex gap-2">
+                    <input id="ai-input" placeholder="พิมพ์คำสั่ง เช่น ปิดโพสต์ store-2 เป็นขายหมดแล้ว / ปรับค่าฝาก store-5 เป็น 120 / อนุมัติ KYC USR-004" class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" id="ai-send" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+                        <i data-lucide="send" class="w-4 h-4"></i> ส่งคำสั่ง
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: CREATE NEW STORE / REQUEST POST WITH IMAGE UPLOAD  -->
+    <!-- ========================================================= -->
+    <div id="new-post-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div id="new-post-modal-icon" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="new-post-modal-title" class="font-bold text-slate-900 text-base">โพสต์ตามหาร้านรับฝากซื้อสินค้า</h3>
+                        <p id="new-post-modal-subtitle" class="text-[11px] text-slate-500">ระบุสินค้าที่อยากให้หิ้วและงบค่าฝาก เพื่อให้ผู้รับฝากทักแชทเสนอรับงาน</p>
+                    </div>
+                </div>
+                <button onclick="closeNewPostModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Role Permission Notice -->
+            <div id="new-post-role-notice" class="mb-3.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <span id="new-post-role-notice-text">บัญชีผู้ฝากซื้อ (Customer) สามารถโพสต์ตามหาร้านรับฝากซื้อได้เท่านั้น (ไม่สามารถโพสต์เปิดรับหิ้วสินค้าเองได้)</span>
+            </div>
+
+            <form onsubmit="submitNewStorePost(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพตัวอย่างสินค้า</label>
+                    <div class="relative rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden h-36 flex items-center justify-center group">
+                        <img id="new-post-image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                        <label for="new-post-file-input" class="absolute inset-0 bg-slate-900/45 opacity-90 hover:opacity-100 transition flex flex-col items-center justify-center text-white cursor-pointer">
+                            <i data-lucide="camera" class="w-6 h-6 mb-1"></i>
+                            <span class="text-xs font-semibold">คลิกเพื่ออัปโหลดรูปสินค้าจากเครื่อง</span>
+                            <span class="text-[10px] text-slate-200">รองรับไฟล์ JPG, PNG, WebP</span>
+                        </label>
+                        <input type="file" id="new-post-file-input" accept="image/*" onchange="handleNewPostImageUpload(event)" class="hidden">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="new-post-title-label" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า / ร้านที่ต้องการตามหาคนรับฝาก *</label>
+                    <input type="text" id="new-post-title" placeholder="เช่น ตามหาร้านรับหิ้ว Stanley Tumbler รุ่นลิมิเต็ด - CentralWorld" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่สินค้า</label>
+                        <select id="new-post-category" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="limited">🎁 ลิมิเต็ด & อีเวนต์</option>
+                            <option value="food">🥐 อาหาร & คาเฟ่ดัง</option>
+                            <option value="fashion">👜 แฟชั่น & เสื้อผ้า</option>
+                            <option value="beauty">💄 เครื่องสำอาง & บิวตี้</option>
+                            <option value="gadget">🎧 ของใช้ & แก๊ดเจ็ต</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะประกาศ</label>
+                        <select id="new-post-status" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="OPEN">🟢 กำลังเปิดรับ / กำลังตามหา</option>
+                            <option value="CLOSING_SOON">🟡 ด่วน / ใกล้ปิดรอบ</option>
+                            <option value="SOLD_OUT">🔴 ปิดประกาศ / ได้ครบแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ราคาสินค้าโดยประมาณ (บาท) *</label>
+                        <input type="number" id="new-post-price" value="1290" min="1" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div>
+                        <label id="new-post-fee-label" class="block text-xs font-semibold text-slate-700 mb-1">งบค่าฝากหิ้วที่เสนอ (บาท) *</label>
+                        <input type="number" id="new-post-fee" value="100" min="0" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">พิกัดห้าง / สถานที่ซื้อสินค้า *</label>
+                    <input type="text" id="new-post-location" value="เซ็นทรัลเวิลด์ กรุงเทพฯ" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดเพิ่มเติม (สี ไซส์ จำนวน หรือเงื่อนไข)</label>
+                    <textarea id="new-post-desc" rows="2" placeholder="ระบุรายละเอียดสินค้า เช่น สีชมพู 1 ใบ ขอใบเสร็จตัวจริง..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeNewPostModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="new-post-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i> เผยแพร่และบันทึกเข้าหลังบ้าน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: EDIT EXISTING POST (SYNCED TO BACKEND & SUPABASE)  -->
+    <!-- ========================================================= -->
+    <div id="edit-post-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                        <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">แก้ไขโพสต์และอัปเดตสถานะ</h3>
+                        <p class="text-[11px] text-slate-500">การเปลี่ยนแปลงจะอัปเดตเข้าระบบหลังบ้านและ Supabase ทันที</p>
+                    </div>
+                </div>
+                <button onclick="closeEditPostModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitEditStorePost(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-post-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อโพสต์ / รายการสินค้า *</label>
+                    <input type="text" id="edit-post-title" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่</label>
+                        <select id="edit-post-category" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="limited">🎁 ลิมิเต็ด & อีเวนต์</option>
+                            <option value="food">🥐 อาหาร & คาเฟ่ดัง</option>
+                            <option value="fashion">👜 แฟชั่น & เสื้อผ้า</option>
+                            <option value="beauty">💄 เครื่องสำอาง & บิวตี้</option>
+                            <option value="gadget">🎧 ของใช้ & แก๊ดเจ็ต</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะล่าสุด</label>
+                        <select id="edit-post-status" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="OPEN">🟢 กำลังเปิดรับ / กำลังตามหา</option>
+                            <option value="CLOSING_SOON">🟡 ใกล้ปิดรอบ / ด่วน</option>
+                            <option value="SOLD_OUT">🔴 ปิดรอบ / ได้ครบแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ราคาสินค้า (บาท)</label>
+                        <input type="number" id="edit-post-price" min="1" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ค่าฝากหิ้ว (บาท)</label>
+                        <input type="number" id="edit-post-fee" min="0" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่ / พิกัด</label>
+                    <input type="text" id="edit-post-location" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
+                    <textarea id="edit-post-desc" rows="2" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="deleteStorePostFromModal()" class="py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ลบโพสต์
+                    </button>
+                    <button type="button" onclick="closeEditPostModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i> บันทึกการแก้ไข
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SIMULATE MERCHANT QR SCAN (SHOPPER PRODUCT WALLET) -->
+    <!-- ========================================================= -->
+    <div id="merchant-scan-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="qr-code" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">สแกนจ่าย QR ร้านค้า (Scan-to-Pay)</h3>
+                        <p class="text-[11px] text-slate-500">ตัดเงินจากกระเป๋าค่าสินค้าของลูกค้าโดยตรง</p>
+                    </div>
+                </div>
+                <button onclick="closeMerchantScanModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="executeMerchantScan(event)" class="space-y-4">
+                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-between">
+                    <span class="text-xs font-medium text-indigo-900">วงเงินค่าสินค้าคงเหลือ:</span>
+                    <span class="text-lg font-bold text-indigo-700" id="modal-scan-available">฿760.00</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อร้านค้าที่สแกนจ่าย (Merchant QR)</label>
+                    <input type="text" id="scan-merchant-name" value="POP MART THAILAND (SIAM CENTER)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ยอดเงินที่สแกนจ่ายจริง (บาท)</label>
+                    <input type="number" id="scan-amount" value="760" min="1" class="w-full px-3.5 py-2 text-base font-bold text-slate-900 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    <p class="text-[11px] text-slate-500 mt-1">* ระบบจะบันทึกพิกัดและใบเสร็จอิเล็กทรอนิกส์ให้ลูกค้าตรวจสอบทันที</p>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeMerchantScanModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i> เปิดหน้าสแกนจ่ายร้านค้า
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: INTERACTIVE QR SCANNER VIEWFINDER & E-RECEIPT      -->
+    <!-- ========================================================= -->
+    <div id="qr-scanner-screen" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-700/80 my-6">
+            <!-- Top Scanner Header -->
+            <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="scan-line" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white">สแกน PromptPay ร้านค้า</h3>
+                        <p class="text-[11px] text-emerald-400 font-medium">Scan-Only Product Wallet • ปลอดภัย 100%</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQrScannerScreen()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- STEP 1: CAMERA / MOCK VIEWFINDER SCREEN -->
+            <div id="qr-scanner-viewfinder-step" class="p-5 space-y-4">
+                <!-- Camera Mode Switcher -->
+                <div class="flex items-center justify-between bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700 text-xs">
+                    <button type="button" id="btn-cam-mock" onclick="switchScannerCameraMode('mock')" class="flex-1 py-2 px-3 rounded-xl font-bold bg-emerald-500 text-slate-950 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> โหมดจำลองหน้าร้าน
+                    </button>
+                    <button type="button" id="btn-cam-live" onclick="switchScannerCameraMode('live')" class="flex-1 py-2 px-3 rounded-xl font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> เปิดกล้องจริง
+                    </button>
+                </div>
+
+                <!-- Viewfinder Frame -->
+                <div class="relative w-full aspect-square max-h-72 mx-auto rounded-3xl overflow-hidden bg-slate-950 border-2 border-slate-700 flex items-center justify-center shadow-inner">
+                    <!-- Real Camera Video Element -->
+                    <video id="qr-live-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+
+                    <!-- Mock Storefront QR Backdrop -->
+                    <div id="qr-mock-backdrop" class="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-4">
+                        <div class="bg-white p-3.5 rounded-2xl shadow-xl border-2 border-emerald-400/60 text-center">
+                            <div class="text-[10px] font-bold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded mb-1.5">THAI QR PAYMENT</div>
+                            <svg viewBox="0 0 100 100" class="w-28 h-28 mx-auto text-slate-900">
+                                <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="13" y="13" width="12" height="12" fill="currentColor"/>
+                                <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="75" y="13" width="12" height="12" fill="currentColor"/>
+                                <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                                <rect x="13" y="75" width="12" height="12" fill="currentColor"/>
+                                <rect x="42" y="12" width="16" height="8" fill="currentColor"/>
+                                <rect x="12" y="44" width="16" height="8" fill="currentColor"/>
+                                <rect x="35" y="42" width="30" height="16" rx="3" fill="#059669"/>
+                                <text x="50" y="52" font-size="5" fill="white" text-anchor="middle" font-weight="bold">MERCHANT</text>
+                                <rect x="72" y="44" width="18" height="8" fill="currentColor"/>
+                                <rect x="44" y="68" width="12" height="12" fill="currentColor"/>
+                                <rect x="66" y="66" width="10" height="24" fill="currentColor"/>
+                            </svg>
+                            <p id="mock-qr-merchant-label" class="text-[10px] font-bold text-slate-800 mt-1.5 truncate max-w-[140px]">MERCHANT</p>
+                        </div>
+                    </div>
+
+                    <!-- Corner Brackets & Animated Laser -->
+                    <div class="relative z-10 w-52 h-52 pointer-events-none">
+                        <div class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl"></div>
+                        <div class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl"></div>
+                        <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl"></div>
+                        <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl"></div>
+                        <div class="absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399] animate-scan-laser"></div>
+                    </div>
+                </div>
+
+                <!-- Target Info & Confirm Button -->
+                <div class="bg-slate-800/80 rounded-2xl p-3.5 border border-slate-700 space-y-2">
+                    <div id="scanner-status-pill" class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        ตรวจพบ PromptPay QR ร้านค้าพร้อมชำระเงิน
+                    </div>
+                    <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-700">
+                        <span class="text-slate-400">ร้านค้า: <strong id="scanner-target-merchant" class="text-white">-</strong></span>
+                        <span class="text-base font-bold text-emerald-400" id="scanner-target-amount">฿0.00</span>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-complete-scan" onclick="completeMerchantQrScan()" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> ยืนยันสแกนจ่ายร้านค้าสำเร็จ
+                </button>
+            </div>
+
+            <!-- STEP 2: DIGITAL E-RECEIPT -->
+            <div id="qr-scanner-receipt-step" class="hidden p-6 space-y-4 bg-white text-slate-900">
+                <div class="text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                    </div>
+                    <h4 class="font-bold text-base text-slate-900">ชำระเงินให้ร้านค้าสำเร็จ!</h4>
+                    <p class="text-xs text-slate-500">บันทึกสลิปอิเล็กทรอนิกส์ให้ลูกค้าตรวจสอบแล้ว</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500">รหัสสแกน:</span><strong id="receipt-scan-id" class="font-mono">-</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">คำสั่งซื้อ:</span><strong id="receipt-order-id" class="font-mono">-</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">ร้านค้าที่รับเงิน:</span><strong id="receipt-merchant-name">-</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">เวลาทำรายการ:</span><span id="receipt-timestamp">-</span></div>
+                    <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-emerald-700">
+                        <span>ยอดชำระสุทธิ</span><span id="receipt-amount">฿0.00</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeQrScannerScreen()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                    เสร็จสิ้นและปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: FORGOT PASSWORD (ASK EMAIL FIRST)                  -->
+    <!-- ========================================================= -->
+    <div id="forgot-password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">ลืมรหัสผ่านใช่ไหม?</h3>
+                        <p class="text-[11px] text-slate-500">กรุณาระบุอีเมลที่ใช้สมัครสมาชิกเพื่อรับลิงก์ตั้งรหัสผ่านใหม่</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeForgotPasswordModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitForgotPasswordEmail(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมลของคุณ (Email Address) *</label>
+                    <input type="email" id="forgot-password-email" required placeholder="name@email.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeForgotPasswordModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i> ส่งลิงก์รีเซ็ตรหัสผ่าน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: TOP UP WALLET WITH AMOUNT INPUT & QR CODE          -->
+    <!-- ========================================================= -->
+    <div id="topup-wallet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="qr-code" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">เติมเงินเข้ากระเป๋า BuyMeThings</h3>
+                        <p class="text-[11px] text-slate-500">ระบุจำนวนเงินที่ต้องการเติมและสแกน Thai QR Code</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTopUpModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="confirmTopUpWithQr(event)" class="space-y-4">
+                <!-- Quick Preset Chips -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">เลือกจำนวนเงินด่วน หรือระบุเองด้านล่าง</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="setTopUpPreset(500)" class="py-2 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition">+฿500</button>
+                        <button type="button" onclick="setTopUpPreset(1000)" class="py-2 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition">+฿1,000</button>
+                        <button type="button" onclick="setTopUpPreset(2000)" class="py-2 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition">+฿2,000</button>
+                        <button type="button" onclick="setTopUpPreset(5000)" class="py-2 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-xs font-bold text-slate-800 transition">+฿5,000</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนเงินที่ต้องการเติม (บาท) *</label>
+                    <input type="number" id="topup-amount-input" value="1000" min="1" step="1" oninput="updateTopUpQrPreview()" required class="w-full px-3.5 py-2.5 text-lg font-bold text-indigo-700 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="ระบุจำนวนเงิน เช่น 1000">
+                </div>
+
+                <!-- Dynamic Thai QR Code Preview Box -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center flex flex-col items-center">
+                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold mb-2.5">
+                        Thai QR PromptPay • เติมเงินเข้ากระเป๋าตัวกลาง
+                    </span>
+
+                    <div class="w-40 h-40 bg-white p-2.5 rounded-2xl border-2 border-indigo-200 shadow-2xs mb-2.5 flex items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-full h-full text-slate-900">
+                            <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="13" y="13" width="12" height="12" fill="currentColor"/>
+                            <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="75" y="13" width="12" height="12" fill="currentColor"/>
+                            <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="13" y="75" width="12" height="12" fill="currentColor"/>
+                            <rect x="42" y="10" width="8" height="8" fill="currentColor"/>
+                            <rect x="42" y="26" width="16" height="8" fill="currentColor"/>
+                            <rect x="10" y="44" width="16" height="8" fill="currentColor"/>
+                            <rect x="33" y="42" width="34" height="16" rx="3" fill="#4f46e5"/>
+                            <text x="50" y="52" font-size="4.6" fill="white" text-anchor="middle" font-weight="bold">TOPUP QR</text>
+                            <rect x="72" y="44" width="18" height="8" fill="currentColor"/>
+                            <rect x="44" y="68" width="12" height="12" fill="currentColor"/>
+                            <rect x="66" y="66" width="10" height="24" fill="currentColor"/>
+                            <rect x="82" y="74" width="12" height="16" fill="currentColor"/>
+                        </svg>
+                    </div>
+
+                    <p class="text-xs text-slate-600">
+                        บัญชีรับโอน: <strong class="text-slate-900">บจก. บายมีธิงส์ เอสโครว์</strong><br>
+                        ยอดสแกนเติมเงิน: <strong class="text-base text-emerald-700" id="topup-qr-amount-label">฿1,000.00</strong>
+                    </p>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeTopUpModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> ยืนยันสแกนเติมเงินสำเร็จ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SWITCH ACCOUNT ROLE (CUSTOMER <-> SHOPPER)         -->
+    <!-- ========================================================= -->
+    <div id="role-switch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="repeat" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">เปลี่ยนบทบาทการใช้งาน (Switch Role)</h3>
+                        <p class="text-[11px] text-slate-500">เลือกบทบาทที่คุณต้องการใช้งานในบัญชีนี้</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRoleSwitchModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <button type="button" onclick="confirmSwitchUserRole('customer')" id="modal-role-btn-customer" class="w-full p-4 rounded-2xl border-2 text-left transition flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm text-slate-900">ผู้ฝากซื้อสินค้า (Customer)</div>
+                        <p class="text-xs text-slate-500 mt-0.5">โพสต์ตามหาร้านรับฝากซื้อ สั่งซื้อสินค้า และให้คะแนนดาวหลังได้รับของ</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="confirmSwitchUserRole('shopper')" id="modal-role-btn-shopper" class="w-full p-4 rounded-2xl border-2 text-left transition flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="badge-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm text-slate-900">ผู้รับฝากหิ้ว (Shopper)</div>
+                        <p class="text-xs text-slate-500 mt-0.5">ต้องยืนยันตัวตน KYC ก่อนจึงจะโพสต์เปิดรับหิ้วและทักเสนอรับงานจากลูกค้าได้</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SHOPPER KYC IDENTITY VERIFICATION                  -->
+    <!-- ========================================================= -->
+    <div id="kyc-verify-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">ยืนยันตัวตนผู้รับฝากหิ้ว (Shopper KYC)</h3>
+                        <p class="text-[11px] text-slate-500">ยืนยันตัวตนครั้งเดียวเพื่อปลดล็อกสิทธิ์โพสต์รับหิ้วและรับงาน</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeKycModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitShopperKyc(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุลจริงตามบัตรประชาชน *</label>
+                    <input type="text" id="kyc-fullname" required placeholder="ระบุชื่อและนามสกุลจริง" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">เลขบัตรประชาชน 13 หลัก *</label>
+                    <input type="text" id="kyc-id-number" required maxlength="13" pattern="[0-9]{13}" placeholder="1100xxxxxxxxx (13 หลัก)" class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ธนาคารและเลขบัญชีสำหรับรับโอนค่าฝากหิ้ว *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div class="sm:col-span-5">
+                            <select id="kyc-bank-name" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="">-- เลือกธนาคาร --</option>
+                                <option value="ธ.กสิกรไทย (KBANK)">ธ.กสิกรไทย (KBANK)</option>
+                                <option value="ธ.ไทยพาณิชย์ (SCB)">ธ.ไทยพาณิชย์ (SCB)</option>
+                                <option value="ธ.กรุงเทพ (BBL)">ธ.กรุงเทพ (BBL)</option>
+                                <option value="ธ.กรุงไทย (KTB)">ธ.กรุงไทย (KTB)</option>
+                                <option value="ธ.กรุงศรีอยุธยา (BAY)">ธ.กรุงศรีอยุธยา (BAY)</option>
+                                <option value="ธ.ทหารไทยธนชาต (TTB)">ธ.ทหารไทยธนชาต (TTB)</option>
+                                <option value="ธ.ออมสิน (GSB)">ธ.ออมสิน (GSB)</option>
+                                <option value="พร้อมเพย์ (PromptPay)">พร้อมเพย์ (PromptPay)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-7">
+                            <input type="text" id="kyc-bank-account" required placeholder="เลขที่บัญชี เช่น 012-3-45678-9" class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">อัปโหลดรูปบัตรประชาชนคู่ใบหน้า (Selfie KYC) *</label>
+                    <div class="relative rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 p-4 text-center">
+                        <img id="kyc-doc-preview" src="" alt="" class="hidden w-full h-28 object-cover rounded-xl mb-2">
+                        <label for="kyc-doc-input" class="cursor-pointer inline-flex flex-col items-center justify-center text-emerald-800">
+                            <i data-lucide="camera" class="w-6 h-6 mb-1 text-emerald-600"></i>
+                            <span class="text-xs font-bold" id="kyc-doc-label">คลิกเพื่อเลือกรูปเอกสารยืนยันตัวตน</span>
+                            <span class="text-[10px] text-slate-500">ข้อมูลถูกเข้ารหัสและส่งตรวจสอบเข้าหลังบ้านทันที</span>
+                        </label>
+                        <input type="file" id="kyc-doc-input" accept="image/*" onchange="handleKycDocUpload(event)" class="hidden">
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeKycModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> ยืนยันและส่งข้อมูล KYC
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: RATE SHOPPER (STAR RATING 1-5 + REVIEW)            -->
+    <!-- ========================================================= -->
+    <div id="rate-shopper-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">ให้คะแนนดาวผู้รับฝากหิ้ว</h3>
+                        <p class="text-[11px] text-slate-500" id="rate-modal-order-info">คำสั่งซื้อ: ORD-2026-001</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRateModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitShopperRating(event)" class="space-y-4">
+                <input type="hidden" id="rate-order-id">
+                <div class="text-center py-3 bg-slate-50 rounded-2xl border border-slate-200/80">
+                    <p class="text-xs font-semibold text-slate-700 mb-2">แตะเลือกจำนวนดาว (1 - 5 ดาว)</p>
+                    <div class="flex items-center justify-center gap-2" id="star-selector-row">
+                        <button type="button" onclick="selectStarRating(1)" data-star="1" class="star-pick-btn p-1 text-amber-400 transition transform hover:scale-110"><i data-lucide="star" class="w-8 h-8 fill-current"></i></button>
+                        <button type="button" onclick="selectStarRating(2)" data-star="2" class="star-pick-btn p-1 text-amber-400 transition transform hover:scale-110"><i data-lucide="star" class="w-8 h-8 fill-current"></i></button>
+                        <button type="button" onclick="selectStarRating(3)" data-star="3" class="star-pick-btn p-1 text-amber-400 transition transform hover:scale-110"><i data-lucide="star" class="w-8 h-8 fill-current"></i></button>
+                        <button type="button" onclick="selectStarRating(4)" data-star="4" class="star-pick-btn p-1 text-amber-400 transition transform hover:scale-110"><i data-lucide="star" class="w-8 h-8 fill-current"></i></button>
+                        <button type="button" onclick="selectStarRating(5)" data-star="5" class="star-pick-btn p-1 text-amber-400 transition transform hover:scale-110"><i data-lucide="star" class="w-8 h-8 fill-current"></i></button>
+                    </div>
+                    <p class="text-xs font-bold text-amber-700 mt-2" id="star-rating-label">5.0 ดาว — ยอดเยี่ยมมาก ประทับใจสุดๆ</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ความคิดเห็นเพิ่มเติม (ไม่บังคับ)</label>
+                    <textarea id="rate-comment" rows="2" placeholder="เช่น ส่งไว แพ็คของดี อัปเดตสถานะตลอดเวลา..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeRateModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                        ข้ามไปก่อน
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i> บันทึกคะแนนดาว
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Box -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & INTERACTIVE STATE                     -->
+    <!-- ========================================================= -->
+    <script src="app.js"></script>
+</body>
+</html>
